@@ -255,9 +255,9 @@ When several entries match partially, the longest in code points is reported; ti
 
 ### ⚠️ When the dictionary cannot be loaded
 
-If the fetch fails (an HTTP error, for instance), the page says so: "The dictionary file could not be loaded, so the score is calculated without checking against common passwords."
-Everything except the dictionary check keeps working.
-If you type before the file has loaded, the input is re-scored once it arrives.
+While the dictionary is loading, the score is shown as "—" and the criteria are marked "Not evaluated". Scoring starts with the current input once the dictionary is ready.
+If the request fails, for example with an HTTP error, or the dictionary is empty, the score and criteria remain unevaluated. Check your connection and the dictionary file, then reload the page. For local use, open it through an HTTP server.
+Switching languages preserves the loading state and the input.
 
 ### 🔹 Well-known wordlists
 
@@ -338,6 +338,7 @@ password-checker/
 │   ├── helper.js         # loads i18n.js and other test helpers
 │   ├── i18n.test.js      # consistency of the Japanese and English dictionaries
 │   ├── scoring.test.js   # the scoring rules and the dictionary
+│   ├── dictionary-loading.test.js # pending, failed and completed dictionary requests
 │   ├── readme.test.js    # the README table against the computed scores
 │   └── html.test.js      # security and accessibility of the HTML
 ├── .gitignore           # files Git ignores
