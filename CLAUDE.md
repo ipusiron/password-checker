@@ -32,7 +32,7 @@ Single-page vanilla JavaScript application without external dependencies:
 - **style.css** - Styling with responsive design
 - **common-passwords.txt** - Dictionary of common weak passwords (loaded via fetch)
 - **package.json** - ES module configuration and `npm test` (`node --test`)
-- **test/** - helper.js, i18n.test.js, scoring.test.js, readme.test.js, html.test.js; includes ten fixed examples, README table consistency checks and the ja/en dictionary checks
+- **test/** - helper.js, i18n.test.js, scoring.test.js, dictionary-loading.test.js, readme.test.js, html.test.js; includes ten fixed examples, deferred/failed dictionary requests, README table consistency checks and the ja/en dictionary checks
 - **.github/workflows/test.yml** - GitHub Actions: checkout, setup-node (Node 22), npm test on push and pull_request
 
 ### Password Scoring System (scoring.js)
@@ -114,12 +114,13 @@ This is an educational heuristic, not an entropy estimate or NIST compliance che
 ## Key Implementation Details
 
 - Language: `I18n.init()` resolves `?lang=` then localStorage (`password-checker-language`) then `navigator.language`; the toggle re-renders the dictionary notice, the password toggle and the whole result, so nothing on screen is lost
-- State is never inferred from displayed text: the dictionary failure lives in `dictionaryStatus.dataset.state`, and the show/hide state comes from the input's `type`
+- State is never inferred from displayed text: `dictionaryStatus.dataset.state` is `loading`, `ready` or `error`, and the show/hide state comes from the input's `type`
 - XSS protection: Uses `textContent` instead of `innerHTML` for user-provided feedback
 - Password toggle: native button; switches input type, aria-pressed and aria-label; decorative emoji is aria-hidden
-- Common passwords loaded asynchronously on DOMContentLoaded; check response.ok, then parseDictionary (trim, lowercase, remove empty lines and duplicates; LF/CRLF)
-- Re-evaluate non-empty input after dictionary load; a role=status warning explains dictionary failure while other scoring continues
-- Strength text and score share a polite atomic live region; suggestions are not live; criteria have hidden achieved/not-achieved text
+- Common passwords loaded asynchronously on DOMContentLoaded; check response.ok, then parseDictionary (trim, lowercase, remove empty lines and duplicates; LF/CRLF). An empty parsed dictionary is an error.
+- Only score when the dictionary is ready. While loading or after an error, show an em dash for the score, neutral criteria with hidden "Not evaluated" text, and no scoring feedback. A role=status notice explains the state; language changes preserve it.
+- Re-evaluate the current input after dictionary load, including empty input, so the pending state clears. The pure scoring model is unchanged.
+- Strength text and score share a polite atomic live region; suggestions are not live; evaluated criteria have hidden achieved/not-achieved text
 - Meta CSP permits same-origin assets only and omits header-only frame-ancestors/X-Frame-Options; meter updates use CSSOM style properties, never inline style attributes or setAttribute('style')
 - Input remains at least 16px; toggle at least 44x44px with visible keyboard focus; reduced-motion disables transitions; body uses 100vh then 100dvh
 - Keep README metadata unchanged and bundled dictionary/images untouched. Browser verification uses local HTTP and disposable tooling outside this repository; do not add dependencies

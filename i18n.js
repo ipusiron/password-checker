@@ -19,8 +19,10 @@ const I18n = (() => {
     'form.showPassword': 'パスワードを表示',
     'form.hidePassword': 'パスワードを隠す',
 
-    'dictionary.error': '辞書ファイルを読み込めませんでした。よく使われるパスワードとの照合なしで評価しています。ローカルで開いている場合は README の「ローカルでの動作とCORS制限について」を参照してください。',
+    'dictionary.loading': '辞書を読み込み中です。読み込みが終わるまで、点数と条件の判定は表示しません。',
+    'dictionary.error': '辞書ファイルを読み込めませんでした。点数と条件は未評価です。接続を確かめてページを再読み込みしてください。ローカルではHTTPサーバーから開いてください。',
 
+    'strength.pending': '未評価',
     'strength.very-weak': '非常に弱い',
     'strength.weak': '弱い',
     'strength.fair': '普通',
@@ -34,6 +36,7 @@ const I18n = (() => {
     'criteria.noCommon': 'よく使われる単語を含まない',
     'criteria.met': '達成',
     'criteria.unmet': '未達成',
+    'criteria.pending': '未評価',
 
     'suggestions.heading': '💡 改善のヒント',
 
@@ -70,8 +73,10 @@ const I18n = (() => {
     'form.showPassword': 'Show password',
     'form.hidePassword': 'Hide password',
 
-    'dictionary.error': 'The dictionary file could not be loaded, so the score is calculated without checking against common passwords. If you opened this page from a local file, see "Running locally and the CORS restriction" in the README.',
+    'dictionary.loading': 'Loading the dictionary. The score and criteria will be evaluated when it is ready.',
+    'dictionary.error': 'The dictionary file could not be loaded. The score and criteria have not been evaluated. Check your connection and reload the page. For local use, open it through an HTTP server.',
 
+    'strength.pending': 'Not evaluated',
     'strength.very-weak': 'Very weak',
     'strength.weak': 'Weak',
     'strength.fair': 'Fair',
@@ -85,6 +90,7 @@ const I18n = (() => {
     'criteria.noCommon': 'Contains no common word',
     'criteria.met': 'Met',
     'criteria.unmet': 'Not met',
+    'criteria.pending': 'Not evaluated',
 
     'suggestions.heading': '💡 How to improve',
 

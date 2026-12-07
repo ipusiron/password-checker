@@ -15,7 +15,8 @@ const suggestionsList = document.getElementById('suggestionsList');
 const dictionaryStatus = document.getElementById('dictionaryStatus');
 
 // よく使われる弱いパスワードのリスト
-let commonPasswords = [];
+let commonPasswords = null;
+dictionaryStatus.dataset.state = 'loading';
 
 I18n.init();
 
@@ -26,13 +27,18 @@ document.addEventListener("DOMContentLoaded", () => {
             return response.text();
         })
         .then(text => {
-            commonPasswords = parseDictionary(text);
-            if (passwordInput.value) evaluateInput();
+            const dictionary = parseDictionary(text);
+            if (dictionary.length === 0) throw new Error('Dictionary is empty');
+            commonPasswords = dictionary;
+            dictionaryStatus.dataset.state = 'ready';
+            renderDictionaryStatus();
+            evaluateInput();
         })
         .catch(() => {
             // 表示中の文字列ではなく dataset に状態を持たせる（言語を切り替えても失われない）
             dictionaryStatus.dataset.state = 'error';
             renderDictionaryStatus();
+            evaluateInput();
         });
 });
 
@@ -78,32 +84,37 @@ function renderPasswordToggle() {
  * 辞書の読み込み状態を、いまの言語で描き直す
  */
 function renderDictionaryStatus() {
-    dictionaryStatus.textContent = dictionaryStatus.dataset.state === 'error' ? I18n.t('dictionary.error') : '';
+    dictionaryStatus.textContent = dictionaryStatus.dataset.state === 'error'
+        ? I18n.t('dictionary.error')
+        : dictionaryStatus.dataset.state === 'loading' ? I18n.t('dictionary.loading') : '';
 }
 
 /**
  * 現在の入力と読み込み済みの辞書で画面を更新する
  */
 function evaluateInput() {
-    updateUI(checkPasswordStrength(passwordInput.value, commonPasswords));
+    updateUI(dictionaryStatus.dataset.state === 'ready'
+        ? checkPasswordStrength(passwordInput.value, commonPasswords) : null);
 }
 
 /**
  * UIを更新する
- * @param {Object} result - チェック結果
+ * @param {Object|null} result - チェック結果。辞書を利用できない間は未評価。
  */
 function updateUI(result) {
-    const { score, strength, criteria, feedback } = result;
+    const { score, strength, criteria, feedback } = result
+        ?? { score: null, strength: '', criteria: {}, feedback: [] };
 
     // スコア表示
-    scoreDisplay.textContent = score;
+    scoreDisplay.textContent = score ?? '—';
     scoreDisplay.className = 'score-display';
 
     // 強度メーター更新
-    strengthMeterFill.style.width = `${score}%`;
+    strengthMeterFill.style.width = `${score ?? 0}%`;
 
     // 強度テキスト更新
-    strengthText.textContent = strength ? I18n.t(`strength.${strength}`) : '';
+    strengthText.textContent = result === null ? I18n.t('strength.pending')
+        : strength ? I18n.t(`strength.${strength}`) : '';
     strengthText.className = `strength-text strength-${strength}`;
 
     // 強度に応じた色設定
@@ -135,11 +146,17 @@ function updateUI(result) {
 /**
  * 評価基準の表示を更新する
  * @param {string} id - 要素のID
- * @param {boolean} isValid - 条件を満たしているか
+ * @param {boolean|undefined} isValid - 条件を満たしているか。undefinedは未評価。
  */
 function updateCriteria(id, isValid) {
     const element = document.getElementById(id);
     const icon = element.querySelector('.criteria-icon');
+    if (isValid === undefined) {
+        element.classList.remove('valid');
+        icon.textContent = '—';
+        element.querySelector('.criteria-status').textContent = I18n.t('criteria.pending');
+        return;
+    }
     element.querySelector('.criteria-status').textContent = I18n.t(isValid ? 'criteria.met' : 'criteria.unmet');
 
     if (isValid) {
